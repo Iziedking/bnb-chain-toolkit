@@ -4,7 +4,7 @@
 [![npm downloads](https://img.shields.io/npm/dm/bnb-middleware-toolkit)](https://www.npmjs.com/package/bnb-middleware-toolkit)
 [![license](https://img.shields.io/npm/l/bnb-middleware-toolkit)](./LICENSE)
 
-React hooks and utilities for building DApps on BNB Chain. Handles BSC's gas quirks, wallet connection, BEP-20/BEP-721 token interactions, opBNB L2 fees, and gasless transactions — so you don't have to build from scratch, just use the SDK and build your custom apps under BSC chain.
+React hooks and utilities for building DApps on BNB Chain. Handles BSC's gas quirks, wallet connection, BEP-20/BEP-721 token interactions, opBNB L2 fees, and gasless transactions, so you don't have to build from scratch, just use the SDK and build your custom apps under BSC chain.
 
 Supports **BSC Mainnet** (56), **BSC Testnet** (97), **opBNB Mainnet** (204), **opBNB Testnet** (5611).
 
@@ -165,7 +165,7 @@ This repository contains both the SDK and a Next.js demo app that uses it.
 | **SDK** | `src/lib/`, `src/hooks/`, `src/providers/`, `src/index.ts` | Yes — compiled to `dist/` |
 | **Demo app** | `src/app/`, `src/components/` | No — runs locally only |
 
-Everything exported from `src/index.ts` is the public API. The demo app (`src/app/`, `src/components/`) is not bundled or exported — it exists to prove the SDK works end-to-end against real wallets and testnets.
+Everything exported from `src/index.ts` is the public API. The demo app (`src/app/`, `src/components/`) is not bundled or exported. It exists to prove the SDK works end-to-end against real wallets and testnets.
 
 ---
 
@@ -206,13 +206,13 @@ const {
 } = useEnsureBscChain()
 ```
 
-If the target chain is not in the user's wallet, wagmi automatically sends `wallet_addEthereumChain` before switching — no manual "Add Network" required.
+If the target chain is not in the user's wallet, wagmi automatically sends `wallet_addEthereumChain` before switching, no manual "Add Network" required.
 
 ---
 
 ### `useBscTransaction()`
 
-Sends BNB with BSC-correct gas handling. Always sets an explicit `gasPrice` (+10% buffer) and `gasLimit` (+20% buffer) — never relies on wallet defaults, which can misapply EIP-1559 on BSC.
+Sends BNB with BSC-correct gas handling. Always sets an explicit `gasPrice` (+10% buffer) and `gasLimit` (+20% buffer), never relies on wallet defaults, which can misapply EIP-1559 on BSC.
 
 ```typescript
 const { send, status, txHash, error, reset } = useBscTransaction()
@@ -356,7 +356,7 @@ Status values: `approving | approval-mining | transferring | transfer-mining | c
 
 ### `useOpBnbFee({ data?, gasLimit?, enabled? })`
 
-Full L2 + L1 data fee breakdown for opBNB transactions. Returns `breakdown: null` on non-opBNB chains — safe to call unconditionally.
+Full L2 + L1 data fee breakdown for opBNB transactions. Returns `breakdown: null` on non-opBNB chains, safe to call unconditionally.
 
 ```typescript
 const { breakdown, isOpBnb } = useOpBnbFee({
@@ -519,10 +519,10 @@ ERC-20/BEP-20 tokens require `approve(spender, amount)` before a contract can tr
 The demo at `src/app/` shows every hook running against a real wallet and real testnet.
 
 ```bash
-git clone https://github.com/your-username/bnb-middleware-toolkit
+git clone https://github.com/Iziedking/bnb-chain-toolkit.git
 cd bnb-middleware-toolkit
 npm install
-cp .env.local.example .env.local   # add NEXT_PUBLIC_WC_PROJECT_ID
+cp .env.local.example to .env.local   # add NEXT_PUBLIC_WC_PROJECT_ID
 npm run dev
 ```
 
@@ -530,6 +530,21 @@ Open [http://localhost:3000](http://localhost:3000).
 
 **Get testnet BNB:** [bnbchain.org/en/testnet-faucet](https://www.bnbchain.org/en/testnet-faucet)  
 **Find testnet tokens:** [testnet.bscscan.com](https://testnet.bscscan.com)
+
+### Testing Gasless Transactions (Paymaster)
+
+To test `useGaslessTransaction` locally you need a NodeReal Megafuel API key:
+
+1. Sign up at [nodereal.io](https://nodereal.io) and create a free BSC Testnet endpoint
+2. Add it to your `.env.local`:
+
+```bash
+NEXT_PUBLIC_PAYMASTER_RPC_URL=https://bsc-testnet.nodereal.io/v1/YOUR_KEY
+```
+
+3. Restart `npm run dev` — the gasless send panel in the demo will activate
+
+Without this variable set, `useGaslessTransaction` silently falls back to normal gas — no errors, nothing breaks. The `mode` return value tells you which path was taken: `'sponsored'` or `'fallback-normal'`.
 
 ---
 
