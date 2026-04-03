@@ -20,6 +20,9 @@
 # production
 /build
 
+# SDK compiled output — build locally with `npm run build:sdk`
+/dist
+
 # misc
 .DS_Store
 *.pem
@@ -39,3 +42,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+CLAUDE.md
